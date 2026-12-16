@@ -1,0 +1,23 @@
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        min-height: auto !important;
+    }
+
+    #wifi-card {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) !important;
+        transform-style: flat !important;
+        box-shadow: none !important;
+    }
+
+    #wifi-card * {
+        transform: none !important;
+    }
+}

@@ -1,63 +1,6 @@
-const I18N = {
-  id: {
-    reset: 'Reset',
-    printBtn: 'Cetak Kartu',
-    configTitle: 'Konfigurasi Jaringan',
-    ssidLabel: 'Nama Wi-Fi (SSID)',
-    ssidPlaceholder: 'Contoh: Studio_WiFi_5G',
-    requiredHint: '*Wajib diisi',
-    passPlaceholder: 'Masukkan kata sandi',
-    securityLabel: 'Keamanan',
-    noPassOption: 'Tanpa Password',
-    cardTitleLabel: 'Judul Kartu',
-    cardThemeLabel: 'Tema Kartu',
-    orientLabel: 'Orientasi',
-    accentColorLabel: 'Warna Aksen',
-    roundedLabel: 'Rounded Kartu',
-    showPassToggle: 'Tampil Password',
-    downloadCta: 'Unduh Kartu Sekarang',
-    scanHint: 'Scan kode QR dengan kamera HP untuk terhubung',
-    licenseNav: 'Lisensi',
-    backHome: 'Kembali ke Generator',
-    toastReset: 'Pengaturan dikembalikan ke default',
-    toastExport: 'Kartu berhasil diunduh',
-    toastExportErr: 'Gagal memuat modul export, periksa koneksi'
-  },
-  en: {
-    reset: 'Reset',
-    printBtn: 'Print Card',
-    configTitle: 'Network Configuration',
-    ssidLabel: 'Wi-Fi Name (SSID)',
-    ssidPlaceholder: 'Example: Studio_WiFi_5G',
-    requiredHint: '*Required',
-    passPlaceholder: 'Enter password',
-    securityLabel: 'Security',
-    noPassOption: 'No Password',
-    cardTitleLabel: 'Card Title',
-    cardThemeLabel: 'Card Theme',
-    orientLabel: 'Orientation',
-    accentColorLabel: 'Accent Color',
-    roundedLabel: 'Card Rounded',
-    showPassToggle: 'Show Password',
-    downloadCta: 'Download Card Now',
-    scanHint: 'Scan QR code with phone camera to connect',
-    licenseNav: 'License',
-    backHome: 'Back to Generator',
-    toastReset: 'Settings reset to default',
-    toastExport: 'Card downloaded successfully',
-    toastExportErr: 'Failed to load export library, check connection'
-  }
-};
-
-/* Helper localStorage aman untuk mode incognito */
-const store = {
-  get(key, fallback) {
-    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
-  },
-  set(key, val) {
-    try { localStorage.setItem(key, val); } catch { }
-  }
-};
+const APP_CONFIG = window.WIFI_APP_CONFIG;
+const I18N = window.WIFI_I18N;
+const store = window.wifiAppStore;
 
 /* Muat pustaka export saat dibutuhkan */
 function loadScriptOnce(src) {
@@ -76,20 +19,20 @@ window.wifiApp = function () {
   let tiltRaf = null;
 
   return {
-    lang: store.get('wifiqr_lang', 'id'),
-    webTheme: store.get('wifiqr_web_theme', 'dark'),
-    accentColor: store.get('wifiqr_accent', '#ff5500'),
-    ssid: '',
-    password: '',
-    encryption: 'WPA',
-    title: 'GUEST WI-FI',
-    showPassCard: true,
-    hidden: false,
-    enable3d: true,
-    theme: 'dark',
-    orient: 'portrait',
-    cardRadius: 24,
-    exportFormat: 'png',
+    lang: store.get(APP_CONFIG.storageKeys.lang, APP_CONFIG.defaults.lang),
+    webTheme: store.get(APP_CONFIG.storageKeys.webTheme, APP_CONFIG.defaults.webTheme),
+    accentColor: store.get(APP_CONFIG.storageKeys.accentColor, APP_CONFIG.defaults.accentColor),
+    ssid: APP_CONFIG.defaults.ssid,
+    password: APP_CONFIG.defaults.password,
+    encryption: APP_CONFIG.defaults.encryption,
+    title: APP_CONFIG.defaults.cardTitle,
+    showPassCard: APP_CONFIG.defaults.showPassCard,
+    hidden: APP_CONFIG.defaults.hidden,
+    enable3d: APP_CONFIG.defaults.enable3d,
+    theme: APP_CONFIG.defaults.theme,
+    orient: APP_CONFIG.defaults.orient,
+    cardRadius: APP_CONFIG.defaults.cardRadius,
+    exportFormat: APP_CONFIG.defaults.exportFormat,
     isExporting: false,
     toast: '',
 
@@ -123,12 +66,12 @@ window.wifiApp = function () {
       const b = parseInt(hex.substring(4, 6), 16) || 0;
       document.documentElement.style.setProperty('--accent', this.accentColor);
       document.documentElement.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
-      store.set('wifiqr_accent', this.accentColor);
+      store.set(APP_CONFIG.storageKeys.accentColor, this.accentColor);
     },
 
     applyWebTheme() {
       document.documentElement.classList.toggle('dark', this.webTheme === 'dark');
-      store.set('wifiqr_web_theme', this.webTheme);
+      store.set(APP_CONFIG.storageKeys.webTheme, this.webTheme);
     },
 
     toggleWebTheme() {
@@ -138,7 +81,7 @@ window.wifiApp = function () {
 
     toggleLang() {
       this.lang = this.lang === 'id' ? 'en' : 'id';
-      store.set('wifiqr_lang', this.lang);
+      store.set(APP_CONFIG.storageKeys.lang, this.lang);
       document.documentElement.lang = this.lang;
     },
 
@@ -157,7 +100,7 @@ window.wifiApp = function () {
       const canvas = document.getElementById('qr-canvas');
       if (!canvas || typeof QRious === 'undefined') return;
 
-      const ssidVal = this.ssid.trim() || 'Studio_WiFi_5G';
+      const ssidVal = this.ssid.trim() || APP_CONFIG.defaults.qrFallbackSsid;
       const passVal = this.encryption === 'nopass' ? '' : this.password;
       const payload = `WIFI:T:${this.encryption};S:${this.escapeWifi(ssidVal)};P:${this.escapeWifi(passVal)};H:${this.hidden};;`;
 
@@ -206,14 +149,14 @@ window.wifiApp = function () {
     },
 
     resetForm() {
-      this.ssid = '';
-      this.password = '';
-      this.encryption = 'WPA';
-      this.title = 'GUEST WI-FI';
-      this.hidden = false;
-      this.showPassCard = true;
-      this.cardRadius = 24;
-      this.accentColor = '#ff5500';
+      this.ssid = APP_CONFIG.defaults.ssid;
+      this.password = APP_CONFIG.defaults.password;
+      this.encryption = APP_CONFIG.defaults.encryption;
+      this.title = APP_CONFIG.defaults.cardTitle;
+      this.hidden = APP_CONFIG.defaults.hidden;
+      this.showPassCard = APP_CONFIG.defaults.showPassCard;
+      this.cardRadius = APP_CONFIG.defaults.cardRadius;
+      this.accentColor = APP_CONFIG.defaults.accentColor;
       this.applyAccentColor();
       this.renderQR();
       this.notify(this.t('toastReset'));
@@ -225,9 +168,9 @@ window.wifiApp = function () {
       this.resetTilt();
 
       try {
-        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        await loadScriptOnce(APP_CONFIG.exportLibraries.html2canvas);
         if (this.exportFormat === 'pdf') {
-          await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+          await loadScriptOnce(APP_CONFIG.exportLibraries.jsPDF);
         }
         if (document.fonts?.ready) await document.fonts.ready;
         await new Promise((r) => setTimeout(r, 40));
@@ -267,157 +210,3 @@ window.wifiApp = function () {
     }
   };
 };
-
-/* Background spiral, trail kontinu & kursor viewfinder berputar */
-function initInteractiveCanvas(getAccentFn, isDarkFn) {
-  const bg = document.getElementById('bg-canvas');
-  const tr = document.getElementById('trail-canvas');
-  if (!bg || !tr) return;
-
-  const bCtx = bg.getContext('2d');
-  const tCtx = tr.getContext('2d');
-  const isFine = window.matchMedia('(pointer: fine)').matches;
-
-  let w, h, dpr, trail = [], cachedHex = '', cachedRgb = '255, 85, 0';
-  const mouse = { x: -999, y: -999, active: false };
-
-  const getRgb = () => {
-    const hex = getAccentFn();
-    if (hex !== cachedHex) {
-      cachedHex = hex;
-      const c = hex.replace('#', '');
-      cachedRgb = `${parseInt(c.substring(0, 2), 16) || 255}, ${parseInt(c.substring(2, 4), 16) || 85}, ${parseInt(c.substring(4, 6), 16) || 0}`;
-    }
-    return cachedRgb;
-  };
-
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    [bg, tr].forEach((c) => {
-      c.width = w * dpr;
-      c.height = h * dpr;
-      c.style.width = `${w}px`;
-      c.style.height = `${h}px`;
-    });
-    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-
-  /* Interpolasi titik trail agar menyambung halus tanpa putus */
-  if (isFine) {
-    document.documentElement.classList.add('custom-cursor');
-
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const x = e.clientX;
-      const y = e.clientY;
-
-      if (mouse.active) {
-        const dist = Math.hypot(x - mouse.x, y - mouse.y);
-        const steps = Math.min(28, Math.max(1, Math.ceil(dist / 3)));
-        for (let i = 1; i <= steps; i++) {
-          const t = i / steps;
-          trail.push({
-            x: mouse.x + (x - mouse.x) * t,
-            y: mouse.y + (y - mouse.y) * t,
-            life: 1
-          });
-        }
-      } else {
-        trail.push({ x, y, life: 1 });
-      }
-
-      if (trail.length > 75) trail.splice(0, trail.length - 75);
-      mouse.x = x;
-      mouse.y = y;
-      mouse.active = true;
-    }, { passive: true });
-
-    document.addEventListener('mouseleave', () => {
-      mouse.active = false;
-    });
-  }
-
-  let tick = 0;
-  let cursorAngle = 0;
-
-  function render() {
-    if (!document.hidden) {
-      tick += 0.02;
-      cursorAngle += 0.035;
-      const rgb = getRgb();
-
-      /* Render spiral background */
-      bCtx.clearRect(0, 0, w, h);
-      bCtx.save();
-      bCtx.translate(w * 0.78, h * 0.30);
-      bCtx.rotate(tick * 0.22);
-      bCtx.strokeStyle = `rgba(${rgb}, 0.26)`;
-      bCtx.lineWidth = 2.4;
-      for (let i = 0; i < 7; i++) {
-        bCtx.beginPath();
-        bCtx.ellipse(0, 0, 80 + i * 19, 175 + i * 19, (i * Math.PI) / 7, 0, Math.PI * 2);
-        bCtx.stroke();
-      }
-      bCtx.restore();
-
-      /* Render smooth continuous trail & spinning viewfinder cursor */
-      tCtx.clearRect(0, 0, w, h);
-
-      if (trail.length > 1) {
-        tCtx.lineCap = 'round';
-        tCtx.lineJoin = 'round';
-        for (let i = 1; i < trail.length; i++) {
-          const p0 = trail[i - 1];
-          const p1 = trail[i];
-          tCtx.beginPath();
-          tCtx.moveTo(p0.x, p0.y);
-          tCtx.lineTo(p1.x, p1.y);
-          tCtx.lineWidth = Math.max(0.8, p1.life * 4.5);
-          tCtx.strokeStyle = `rgba(${rgb}, ${p1.life * 0.45})`;
-          tCtx.stroke();
-        }
-      }
-
-      for (let i = 0; i < trail.length; i++) trail[i].life -= 0.045;
-      trail = trail.filter((p) => p.life > 0);
-
-      if (isFine && mouse.active) {
-        const bracketColor = isDarkFn() ? '#f4f4f6' : '#121316';
-        const half = 11;
-        const arm = 5.5;
-
-        tCtx.save();
-        tCtx.translate(mouse.x, mouse.y);
-
-        /* 4 sudut viewfinder berputar */
-        tCtx.save();
-        tCtx.rotate(cursorAngle);
-        tCtx.strokeStyle = bracketColor;
-        tCtx.lineWidth = 2;
-        tCtx.lineCap = 'square';
-        tCtx.beginPath();
-        tCtx.moveTo(-half, -half + arm); tCtx.lineTo(-half, -half); tCtx.lineTo(-half + arm, -half);
-        tCtx.moveTo(half - arm, -half); tCtx.lineTo(half, -half); tCtx.lineTo(half, -half + arm);
-        tCtx.moveTo(-half, half - arm); tCtx.lineTo(-half, half); tCtx.lineTo(-half + arm, half);
-        tCtx.moveTo(half - arm, half); tCtx.lineTo(half, half); tCtx.lineTo(half, half - arm);
-        tCtx.stroke();
-        tCtx.restore();
-
-        /* Dot tengah warna aksen */
-        tCtx.beginPath();
-        tCtx.arc(0, 0, 2.6, 0, Math.PI * 2);
-        tCtx.fillStyle = `rgb(${rgb})`;
-        tCtx.fill();
-
-        tCtx.restore();
-      }
-    }
-    requestAnimationFrame(render);
-  }
-  render();
-}

@@ -4,15 +4,22 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MIT License — Wi-Fi QR Card Generator</title>
+    <title>Privacy Policy — Wi-Fi QR Card Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
         rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' }</script>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="../assets/css/variables.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/card.css" />
+    <link rel="stylesheet" href="../assets/css/print.css" />
+    <script defer src="../assets/js/config.js"></script>
+    <script defer src="../assets/js/translations.js"></script>
+    <script defer src="../assets/js/storage.js"></script>
+    <script defer src="../assets/js/canvas-effects.js"></script>
+    <script defer src="../app.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 </head>
 
@@ -28,7 +35,7 @@
         <header class="bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent)]"></span>
-                <a href="index.html" class="font-extrabold tracking-tight text-sm sm:text-base">
+                <a href="../index.html" class="font-extrabold tracking-tight text-sm sm:text-base">
                     Wi-Fi QR <span class="text-[var(--accent)]">Card Generator</span>
                 </a>
             </div>
@@ -56,7 +63,7 @@
                     <span x-text="webTheme === 'dark' ? 'Light' : 'Dark'"></span>
                 </button>
 
-                <a href="index.html"
+                <a href="../index.html"
                     class="pop-btn px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white shadow-[0_4px_16px_rgba(var(--accent-rgb),0.38)] inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
@@ -66,7 +73,7 @@
             </div>
         </header>
 
-        <!-- Konten MIT License -->
+        <!-- Konten Privacy Policy -->
         <main class="bento-box rounded-2xl p-6 md:p-8 flex-1 relative space-y-6">
             <span class="corner-dot top-3 left-3"></span>
             <span class="corner-dot top-3 right-3"></span>
@@ -76,96 +83,95 @@
             <div
                 class="border-b border-black/10 dark:border-white/10 pb-5 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <span class="text-xs font-mono text-[var(--accent)] font-bold">// OPEN-SOURCE SOFTWARE
-                        LICENSE</span>
-                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">MIT License</h1>
+                    <span class="text-xs font-mono text-[var(--accent)] font-bold">// LEGAL & DATA TRANSPARENCY</span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">Privacy Policy</h1>
                 </div>
-                <span
-                    class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">SPDX:
-                    MIT</span>
+                <span class="text-xs font-mono opacity-70"
+                    x-text="lang === 'id' ? 'Terakhir diperbarui: Desember 2026' : 'Last updated: December 2026'"></span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div class="field-box rounded-2xl p-4 space-y-1.5">
-                    <p class="font-mono font-bold text-emerald-500 inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                        <span x-text="lang === 'id' ? 'DIIZINKAN' : 'PERMISSIONS'"></span>
-                    </p>
-                    <p class="opacity-85 leading-relaxed"
-                        x-text="lang === 'id' ? 'Penggunaan komersial, modifikasi kode, distribusi ulang, dan penggunaan pribadi secara gratis.' : 'Commercial use, modification, distribution, and private use free of charge.'">
-                    </p>
+            <div x-show="lang === 'id'" class="space-y-4 text-sm leading-relaxed">
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">1. Pemrosesan 100% di Sisi Klien
+                        (Zero-Server)</h2>
+                    <p class="opacity-85">Wi-Fi QR Card Generator beroperasi sepenuhnya di dalam browser perangkat Anda.
+                        Nama jaringan (SSID), kata sandi Wi-Fi, dan kode QR yang dihasilkan <strong>tidak pernah
+                            dikirim, diunggah, atau disimpan</strong> ke server mana pun.</p>
                 </div>
-
-                <div class="field-box rounded-2xl p-4 space-y-1.5">
-                    <p class="font-mono font-bold text-[var(--accent)] inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M12 8v4m0 4h.01" />
-                        </svg>
-                        <span x-text="lang === 'id' ? 'SYARAT' : 'CONDITIONS'"></span>
-                    </p>
-                    <p class="opacity-85 leading-relaxed"
-                        x-text="lang === 'id' ? 'Pemberitahuan hak cipta dan teks lisensi MIT wajib disertakan dalam setiap salinan perangkat lunak.' : 'License and copyright notice must be included in all copies or substantial portions of the software.'">
-                    </p>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">2. Penyimpanan Lokal Browser
+                        (localStorage)</h2>
+                    <p class="opacity-85">Aplikasi ini hanya menggunakan <code>localStorage</code> untuk menyimpan
+                        preferensi antarmuka non-sensitif berupa mode tampilan (<code>Dark/Light</code>), bahasa
+                        (<code>ID/EN</code>), dan warna aksen. Kredensial Wi-Fi hanya berada di memori sementara tab
+                        aktif dan otomatis terhapus saat halaman ditutup.</p>
                 </div>
-
-                <div class="field-box rounded-2xl p-4 space-y-1.5">
-                    <p class="font-mono font-bold text-rose-500 inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                        <span x-text="lang === 'id' ? 'BATASAN' : 'LIMITATIONS'"></span>
-                    </p>
-                    <p class="opacity-85 leading-relaxed"
-                        x-text="lang === 'id' ? 'Disediakan apa adanya (AS IS) tanpa garansi maupun tanggung jawab hukum dari pengembang.' : 'Provided AS IS without warranty of any kind or liability from the authors.'">
-                    </p>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">3. Ekspor Gambar & Dokumen (PNG, JPG,
+                        PDF)</h2>
+                    <p class="opacity-85">Seluruh proses konversi kartu menjadi gambar PNG/JPG maupun dokumen PDF
+                        diproses secara lokal menggunakan perangkat Anda tanpa perantara backend.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">4. Pustaka Pihak Ketiga & CDN</h2>
+                    <p class="opacity-85">Aset statis publik (Google Fonts, Tailwind CSS, Alpine.js, QRious,
+                        html2canvas, dan jsPDF) dimuat melalui jaringan CDN standar yang tidak memiliki akses terhadap
+                        isi form Wi-Fi Anda.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">5. Praktik Keamanan yang Disarankan</h2>
+                    <p class="opacity-85">Gunakan jaringan tamu (<em>Guest Wi-Fi</em>) terpisah saat memajang kartu QR
+                        di ruang publik dan matikan opsi tampilan password pada kartu jika diperlukan.</p>
                 </div>
             </div>
 
-            <div class="field-box rounded-2xl p-5 font-mono text-xs leading-relaxed space-y-4 overflow-x-auto">
-                <p class="font-bold">MIT License</p>
-                <p class="font-bold">Copyright (c) 2026 RaydenLogs (raydenviz.my.id)</p>
-                <p class="opacity-90">
-                    Permission is hereby granted, free of charge, to any person obtaining a copy
-                    of this software and associated documentation files (the "Software"), to deal
-                    in the Software without restriction, including without limitation the rights
-                    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-                    copies of the Software, and to permit persons to whom the Software is
-                    furnished to do so, subject to the following conditions:
-                </p>
-                <p class="opacity-90">
-                    The above copyright notice and this permission notice shall be included in all
-                    copies or substantial portions of the Software.
-                </p>
-                <p class="opacity-90">
-                    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-                    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-                    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-                    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-                    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-                    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-                    SOFTWARE.
-                </p>
+            <div x-show="lang === 'en'" class="space-y-4 text-sm leading-relaxed">
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">1. 100% Client-Side Processing
+                        (Zero-Server)</h2>
+                    <p class="opacity-85">Wi-Fi QR Card Generator runs entirely inside your web browser. Your network
+                        name (SSID), Wi-Fi password, and generated QR codes are <strong>never transmitted, uploaded, or
+                            logged</strong> to any external server.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">2. Local Browser Storage (localStorage)
+                    </h2>
+                    <p class="opacity-85">This application uses <code>localStorage</code> strictly to remember
+                        non-sensitive UI preferences: theme mode (<code>Dark/Light</code>), language
+                        (<code>ID/EN</code>), and custom accent color. Wi-Fi credentials remain in active tab memory
+                        only and are cleared upon closing.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">3. Local File Exports (PNG, JPG, PDF)
+                    </h2>
+                    <p class="opacity-85">All rendering into PNG, JPG, or PDF files happens locally on your device using
+                        client-side JavaScript libraries without backend processing.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">4. Third-Party Libraries & CDNs</h2>
+                    <p class="opacity-85">Public static assets (Google Fonts, Tailwind CSS, Alpine.js, QRious,
+                        html2canvas, and jsPDF) are loaded from standard CDNs with zero access to your form inputs.</p>
+                </div>
+                <div class="field-box rounded-2xl p-4">
+                    <h2 class="font-bold text-base mb-1.5 text-[var(--accent)]">5. Recommended Security Practices</h2>
+                    <p class="opacity-85">Use an isolated Guest Wi-Fi network when displaying physical QR cards in
+                        public areas and disable visible password text on the card when extra discretion is needed.</p>
+                </div>
             </div>
         </main>
 
         <!-- Footer -->
         <footer class="bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="privacy.html"
-                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+                <a href="../privacy/"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold border-[var(--accent)] text-[var(--accent)]">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                     <span>Privacy Policy</span>
                 </a>
-                <a href="license.html"
-                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold border-[var(--accent)] text-[var(--accent)]">
+                <a href="../licenses/"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <path d="M14 2v6h6M16 13H8m8 4H8" />

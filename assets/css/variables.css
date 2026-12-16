@@ -1,0 +1,6 @@
+:root {
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --accent: #ff5500;
+    --accent-rgb: 255, 85, 0;
+}
