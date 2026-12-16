@@ -17,6 +17,8 @@
 
 **Wi-Fi QR Card Generator** is a lightweight, zero-backend web application that turns Wi-Fi credentials into printable ISO A6 cards or shareable high-resolution images. Built with an architectural bento interface, real-time 3D card tilt, and strict client-side execution—network names and passwords never leave the user's browser.
 
+![Preview](preview.png)
+
 ## Key Features
 
 * **100% Client-Side Privacy:** All QR encoding and file rendering happen locally in browser memory with zero server uploads.
