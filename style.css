@@ -1,0 +1,292 @@
+:root {
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --accent: #ff5500;
+    --accent-rgb: 255, 85, 0;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+body {
+    font-family: var(--font-sans);
+}
+
+.font-mono {
+    font-family: var(--font-mono);
+}
+
+/* Sembunyikan kursor bawaan saat kursor viewfinder aktif */
+@media (pointer: fine) {
+
+    html.custom-cursor,
+    html.custom-cursor * {
+        cursor: none !important;
+    }
+}
+
+/* Transparansi container 50% */
+.bento-box {
+    background: rgba(255, 255, 255, 0.50);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(18, 19, 22, 0.14);
+    box-shadow: 0 14px 32px rgba(18, 19, 22, 0.08);
+}
+
+.dark .bento-box {
+    background: rgba(24, 24, 29, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+}
+
+.field-box {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(18, 19, 22, 0.14);
+}
+
+.dark .field-box {
+    background: rgba(32, 32, 38, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.corner-dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+/* Transisi hover pop-up */
+.pop-btn,
+.pop-input {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.pop-btn:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 22px rgba(var(--accent-rgb), 0.24);
+}
+
+.pop-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+.pop-input:hover:not(:disabled),
+.pop-input:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(var(--accent-rgb), 0.5);
+}
+
+/* Stage 3D dengan variabel CSS langsung */
+.perspective-stage {
+    perspective: 1100px;
+}
+
+.wifi-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    min-height: 436px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.12s ease-out;
+    will-change: transform;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.wifi-card.landscape {
+    max-width: 460px;
+    min-height: 325px;
+    display: grid;
+    grid-template-columns: 182px 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
+}
+
+.wifi-card.landscape .qr-viewfinder {
+    grid-row: 1 / 3;
+    grid-column: 1;
+}
+
+/* Tema kartu */
+.theme-dark {
+    background: #18181d;
+    color: #f4f4f6;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 28px 55px rgba(0, 0, 0, 0.52);
+}
+
+.theme-dark .badge-icon {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.35);
+}
+
+.theme-dark .cred-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.theme-accent {
+    background: var(--accent);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 28px 55px rgba(var(--accent-rgb), 0.34);
+}
+
+.theme-accent .badge-icon {
+    background: #ffffff;
+    color: var(--accent);
+}
+
+.theme-accent .cred-pill {
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.theme-light {
+    background: #f6f7f9;
+    color: #121316;
+    border: 1px solid #cfd4dc;
+    box-shadow: 0 28px 55px rgba(18, 19, 22, 0.22);
+}
+
+.theme-light .badge-icon {
+    background: var(--accent);
+    color: #fff;
+}
+
+.theme-light .cred-pill {
+    background: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.layer-z1 {
+    transform: translateZ(14px);
+}
+
+.layer-z2 {
+    transform: translateZ(26px);
+}
+
+.card-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 60%);
+}
+
+/* Viewfinder QR */
+.qr-viewfinder {
+    background: #111114;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+#qr-canvas {
+    display: block;
+    width: 158px;
+    height: 158px;
+}
+
+.landscape #qr-canvas {
+    width: 136px;
+    height: 136px;
+}
+
+.vf {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: #fff;
+    border-style: solid;
+    opacity: 0.85;
+}
+
+.vf.tl {
+    top: 6px;
+    left: 6px;
+    border-width: 2px 0 0 2px;
+}
+
+.vf.tr {
+    top: 6px;
+    right: 6px;
+    border-width: 2px 2px 0 0;
+}
+
+.vf.bl {
+    bottom: 6px;
+    left: 6px;
+    border-width: 0 0 2px 2px;
+}
+
+.vf.br {
+    bottom: 6px;
+    right: 6px;
+    border-width: 0 2px 2px 0;
+}
+
+/* Reset 3D saat proses export file */
+.wifi-card.exporting,
+.wifi-card.exporting * {
+    transform: none !important;
+    transform-style: flat !important;
+    transition: none !important;
+    box-shadow: none !important;
+}
+
+.wifi-card.exporting .card-sheen {
+    display: none !important;
+}
+
+@media (max-width: 540px) {
+    .wifi-card.landscape {
+        max-width: 320px;
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .wifi-card.landscape .qr-viewfinder {
+        grid-row: auto;
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        min-height: auto !important;
+    }
+
+    #wifi-card {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) !important;
+        transform-style: flat !important;
+        box-shadow: none !important;
+    }
+
+    #wifi-card * {
+        transform: none !important;
+    }
+}

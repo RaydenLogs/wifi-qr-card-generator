@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MIT License — Wi-Fi QR Card Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+</head>
+
+<body x-data="wifiApp()" x-init="initSubpage()"
+    class="bg-[#e6e8ec] dark:bg-[#0e0e11] text-[#121316] dark:text-[#f4f4f6] min-h-screen antialiased overflow-x-hidden transition-colors duration-200">
+
+    <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <canvas id="trail-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <div class="relative z-10 max-w-4xl mx-auto p-4 md:p-6 flex flex-col gap-4 min-h-screen">
+
+        <!-- Header -->
+        <header class="bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent)]"></span>
+                <a href="index.html" class="font-extrabold tracking-tight text-sm sm:text-base">
+                    Wi-Fi QR <span class="text-[var(--accent)]">Card Generator</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button @click="toggleLang()" type="button"
+                    class="pop-btn px-3 py-2 rounded-xl text-xs font-mono font-bold bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/10">
+                    <span :class="lang === 'id' ? 'text-[var(--accent)]' : 'opacity-50'">ID</span>
+                    <span class="opacity-40 mx-0.5">/</span>
+                    <span :class="lang === 'en' ? 'text-[var(--accent)]' : 'opacity-50'">EN</span>
+                </button>
+
+                <button @click="toggleWebTheme()" type="button"
+                    class="pop-btn px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/10 inline-flex items-center gap-1.5">
+                    <svg x-show="webTheme === 'dark'" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                    </svg>
+                    <svg x-show="webTheme === 'light'" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span x-text="webTheme === 'dark' ? 'Light' : 'Dark'"></span>
+                </button>
+
+                <a href="index.html"
+                    class="pop-btn px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white shadow-[0_4px_16px_rgba(var(--accent-rgb),0.38)] inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
+                    </svg>
+                    <span x-text="t('backHome')"></span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Konten MIT License -->
+        <main class="bento-box rounded-2xl p-6 md:p-8 flex-1 relative space-y-6">
+            <span class="corner-dot top-3 left-3"></span>
+            <span class="corner-dot top-3 right-3"></span>
+            <span class="corner-dot bottom-3 left-3"></span>
+            <span class="corner-dot bottom-3 right-3"></span>
+
+            <div
+                class="border-b border-black/10 dark:border-white/10 pb-5 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                    <span class="text-xs font-mono text-[var(--accent)] font-bold">// OPEN-SOURCE SOFTWARE
+                        LICENSE</span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight mt-1">MIT License</h1>
+                </div>
+                <span
+                    class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">SPDX:
+                    MIT</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="field-box rounded-2xl p-4 space-y-1.5">
+                    <p class="font-mono font-bold text-emerald-500 inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        <span x-text="lang === 'id' ? 'DIIZINKAN' : 'PERMISSIONS'"></span>
+                    </p>
+                    <p class="opacity-85 leading-relaxed"
+                        x-text="lang === 'id' ? 'Penggunaan komersial, modifikasi kode, distribusi ulang, dan penggunaan pribadi secara gratis.' : 'Commercial use, modification, distribution, and private use free of charge.'">
+                    </p>
+                </div>
+
+                <div class="field-box rounded-2xl p-4 space-y-1.5">
+                    <p class="font-mono font-bold text-[var(--accent)] inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4m0 4h.01" />
+                        </svg>
+                        <span x-text="lang === 'id' ? 'SYARAT' : 'CONDITIONS'"></span>
+                    </p>
+                    <p class="opacity-85 leading-relaxed"
+                        x-text="lang === 'id' ? 'Pemberitahuan hak cipta dan teks lisensi MIT wajib disertakan dalam setiap salinan perangkat lunak.' : 'License and copyright notice must be included in all copies or substantial portions of the software.'">
+                    </p>
+                </div>
+
+                <div class="field-box rounded-2xl p-4 space-y-1.5">
+                    <p class="font-mono font-bold text-rose-500 inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                        <span x-text="lang === 'id' ? 'BATASAN' : 'LIMITATIONS'"></span>
+                    </p>
+                    <p class="opacity-85 leading-relaxed"
+                        x-text="lang === 'id' ? 'Disediakan apa adanya (AS IS) tanpa garansi maupun tanggung jawab hukum dari pengembang.' : 'Provided AS IS without warranty of any kind or liability from the authors.'">
+                    </p>
+                </div>
+            </div>
+
+            <div class="field-box rounded-2xl p-5 font-mono text-xs leading-relaxed space-y-4 overflow-x-auto">
+                <p class="font-bold">MIT License</p>
+                <p class="font-bold">Copyright (c) 2026 RaydenLogs (raydenviz.my.id)</p>
+                <p class="opacity-90">
+                    Permission is hereby granted, free of charge, to any person obtaining a copy
+                    of this software and associated documentation files (the "Software"), to deal
+                    in the Software without restriction, including without limitation the rights
+                    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+                    copies of the Software, and to permit persons to whom the Software is
+                    furnished to do so, subject to the following conditions:
+                </p>
+                <p class="opacity-90">
+                    The above copyright notice and this permission notice shall be included in all
+                    copies or substantial portions of the Software.
+                </p>
+                <p class="opacity-90">
+                    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+                    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+                    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+                    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+                    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+                    SOFTWARE.
+                </p>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="privacy.html"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span>Privacy Policy</span>
+                </a>
+                <a href="license.html"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold border-[var(--accent)] text-[var(--accent)]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6M16 13H8m8 4H8" />
+                    </svg>
+                    <span x-text="t('licenseNav')"></span>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="https://github.com/RaydenLogs/wifi-qr-card-generator" target="_blank" rel="noopener noreferrer"
+                    class="pop-btn field-box inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path
+                            d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                    </svg>
+                    <span>View Repository</span>
+                </a>
+                <a href="https://raydenviz.my.id" target="_blank" rel="noopener noreferrer"
+                    class="pop-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold bg-[var(--accent)] text-white shadow-[0_4px_14px_rgba(var(--accent-rgb),0.32)]">
+                    <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path
+                            d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <span>About Developer</span>
+                </a>
+            </div>
+        </footer>
+
+    </div>
+</body>
+
+</html>

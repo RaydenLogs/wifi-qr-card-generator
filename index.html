@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wi-Fi QR Card Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+</head>
+
+<body x-data="wifiApp()" x-init="init()"
+    class="bg-[#e6e8ec] dark:bg-[#0e0e11] text-[#121316] dark:text-[#f4f4f6] min-h-screen antialiased overflow-x-hidden transition-colors duration-200">
+
+    <canvas id="bg-canvas" class="no-print fixed inset-0 pointer-events-none z-0"></canvas>
+    <canvas id="trail-canvas" class="no-print fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Notifikasi status -->
+    <div x-show="toast" x-cloak x-transition.opacity.duration.200ms
+        class="no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-[#121316] dark:bg-[#f4f4f6] text-white dark:text-[#121316] text-xs font-mono font-semibold shadow-2xl border border-[var(--accent)] flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+        <span x-text="toast"></span>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto p-4 md:p-6 flex flex-col gap-4 min-h-screen">
+
+        <!-- Header -->
+        <header class="no-print bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent)]"></span>
+                <a href="index.html" class="font-extrabold tracking-tight text-sm sm:text-base">
+                    Wi-Fi QR <span class="text-[var(--accent)]">Card Generator</span>
+                </a>
+                <span
+                    class="hidden md:inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 border border-black/10 dark:border-white/10">Open-Source</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Switch bahasa ID/EN -->
+                <button @click="toggleLang()" type="button"
+                    class="pop-btn px-3 py-2 rounded-xl text-xs font-mono font-bold bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/10">
+                    <span :class="lang === 'id' ? 'text-[var(--accent)]' : 'opacity-50'">ID</span>
+                    <span class="opacity-40 mx-0.5">/</span>
+                    <span :class="lang === 'en' ? 'text-[var(--accent)]' : 'opacity-50'">EN</span>
+                </button>
+
+                <!-- Switch mode gelap/terang -->
+                <button @click="toggleWebTheme()" type="button"
+                    class="pop-btn px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/10 inline-flex items-center gap-1.5">
+                    <svg x-show="webTheme === 'dark'" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                    </svg>
+                    <svg x-show="webTheme === 'light'" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span x-text="webTheme === 'dark' ? 'Light' : 'Dark'"></span>
+                </button>
+
+                <button @click="resetForm()" type="button"
+                    class="pop-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/70 dark:bg-white/10 border border-black/10 dark:border-white/10 inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                    </svg>
+                    <span x-text="t('reset')"></span>
+                </button>
+
+                <button @click="window.print()" type="button"
+                    class="pop-btn px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent)] text-white shadow-[0_4px_16px_rgba(var(--accent-rgb),0.38)] inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                        <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                    <span x-text="t('printBtn')"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Workspace -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+
+            <!-- Panel Konfigurasi -->
+            <section
+                class="no-print lg:col-span-5 bento-box rounded-2xl p-5 flex flex-col justify-between gap-5 relative">
+                <span class="corner-dot top-3 left-3"></span>
+                <span class="corner-dot top-3 right-3"></span>
+
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-lg font-extrabold tracking-tight" x-text="t('configTitle')"></h1>
+                        <span class="text-[11px] font-mono text-[var(--accent)] font-bold">// 01</span>
+                    </div>
+
+                    <!-- SSID -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('ssidLabel')"></label>
+                            <span x-show="!ssid.trim()" class="text-[10px] font-mono text-[var(--accent)]"
+                                x-text="t('requiredHint')"></span>
+                        </div>
+                        <input x-model="ssid" @input.debounce.80ms="renderQR()" type="text" maxlength="32"
+                            :placeholder="t('ssidPlaceholder')"
+                            class="pop-input field-box w-full rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-[var(--accent)]" />
+                    </div>
+
+                    <!-- Password selalu terlihat -->
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold opacity-80">Password</label>
+                        <input x-model="password" @input.debounce.80ms="renderQR()" type="text"
+                            :disabled="encryption === 'nopass'" maxlength="63" :placeholder="t('passPlaceholder')"
+                            class="pop-input field-box w-full rounded-xl px-3.5 py-2.5 text-sm font-mono disabled:opacity-40 focus:outline-none focus:border-[var(--accent)]" />
+                    </div>
+
+                    <!-- Keamanan & Judul -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('securityLabel')"></label>
+                            <select x-model="encryption" @change="renderQR()"
+                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
+                                <option value="WPA">WPA / WPA2</option>
+                                <option value="WEP">WEP</option>
+                                <option value="nopass" x-text="t('noPassOption')"></option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('cardTitleLabel')"></label>
+                            <input x-model="title" type="text" maxlength="22" placeholder="GUEST WI-FI"
+                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]" />
+                        </div>
+                    </div>
+
+                    <!-- Tema & Orientasi -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('cardThemeLabel')"></label>
+                            <select x-model="theme"
+                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
+                                <option value="dark">Obsidian Bento</option>
+                                <option value="accent">Accent Bento</option>
+                                <option value="light">Cyber Light</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('orientLabel')"></label>
+                            <select x-model="orient"
+                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
+                                <option value="portrait">Portrait (A6)</option>
+                                <option value="landscape">Landscape (A6)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Swatch Lingkaran Aksen & Rounded Kartu -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-semibold opacity-80" x-text="t('accentColorLabel')"></label>
+                            <label
+                                class="pop-input field-box w-full rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer relative">
+                                <span class="text-xs font-mono uppercase" x-text="accentColor"></span>
+                                <span
+                                    class="w-6 h-6 rounded-full border-2 border-white/80 dark:border-white/30 shadow-sm shrink-0"
+                                    :style="`background-color: ${accentColor}`"></span>
+                                <input type="color" x-model="accentColor" @input="applyAccentColor()" class="sr-only" />
+                            </label>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-semibold opacity-80" x-text="t('roundedLabel')"></label>
+                                <span class="text-[11px] font-mono text-[var(--accent)] font-bold"
+                                    x-text="`${cardRadius}px`"></span>
+                            </div>
+                            <div class="field-box w-full rounded-xl px-3 py-2.5 flex items-center">
+                                <input type="range" min="0" max="36" step="2" x-model.number="cardRadius"
+                                    class="w-full accent-[var(--accent)] cursor-pointer h-1.5 rounded-lg" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opsi Kartu -->
+                    <div class="flex flex-wrap gap-2 pt-0.5">
+                        <label
+                            class="pop-btn field-box cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium">
+                            <input x-model="showPassCard" type="checkbox" class="accent-[var(--accent)] rounded" />
+                            <span x-text="t('showPassToggle')"></span>
+                        </label>
+                        <label
+                            class="pop-btn field-box cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium">
+                            <input x-model="hidden" @change="renderQR()" type="checkbox"
+                                class="accent-[var(--accent)] rounded" />
+                            <span>Hidden Wi-Fi</span>
+                        </label>
+                        <label
+                            class="pop-btn field-box cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium">
+                            <input x-model="enable3d" @change="if (!enable3d) resetTilt()" type="checkbox"
+                                class="accent-[var(--accent)] rounded" />
+                            <span>3D Tilt</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Format Export & Tombol Unduh -->
+                <div class="space-y-2.5">
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl field-box">
+                        <template x-for="fmt in ['png', 'jpg', 'pdf']" :key="fmt">
+                            <button type="button" @click="exportFormat = fmt"
+                                :class="exportFormat === fmt ? 'bg-[var(--accent)] text-white shadow-sm' : 'opacity-70 hover:opacity-100'"
+                                class="py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-colors"
+                                x-text="fmt">
+                            </button>
+                        </template>
+                    </div>
+
+                    <div
+                        class="rounded-2xl bg-[var(--accent)] p-4 text-white flex items-center justify-between relative overflow-hidden group shadow-[0_12px_28px_rgba(var(--accent-rgb),0.32)]">
+                        <svg class="absolute -right-6 -bottom-8 w-36 h-36 opacity-30 pointer-events-none transition-transform duration-500 group-hover:rotate-12"
+                            viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="1.6">
+                            <circle cx="50" cy="50" r="18" />
+                            <circle cx="54" cy="48" r="24" />
+                            <circle cx="58" cy="46" r="30" />
+                            <circle cx="62" cy="44" r="36" />
+                            <circle cx="66" cy="42" r="42" />
+                        </svg>
+                        <div>
+                            <p class="text-[11px] font-mono uppercase opacity-90"
+                                x-text="`EXPORT ${exportFormat.toUpperCase()}`"></p>
+                            <p class="text-base font-extrabold" x-text="t('downloadCta')"></p>
+                        </div>
+                        <button @click="exportCard()" :disabled="isExporting" type="button"
+                            :aria-label="t('downloadCta')"
+                            class="pop-btn w-11 h-11 rounded-full bg-white text-[var(--accent)] flex items-center justify-center shadow-lg disabled:opacity-60">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.4">
+                                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Pratinjau 3D -->
+            <section @pointermove="handleTilt($event)" @pointerleave="resetTilt()"
+                class="lg:col-span-7 bento-box rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden min-h-[500px]">
+                <span class="corner-dot top-3 left-3"></span>
+                <span class="corner-dot top-3 right-3"></span>
+                <span class="corner-dot bottom-3 left-3"></span>
+                <span class="corner-dot bottom-3 right-3"></span>
+
+                <svg class="no-print absolute right-5 top-5 w-48 h-48 opacity-20 pointer-events-none"
+                    viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3">
+                    <ellipse cx="60" cy="60" rx="22" ry="44" transform="rotate(15 60 60)" />
+                    <ellipse cx="60" cy="60" rx="22" ry="44" transform="rotate(45 60 60)" />
+                    <ellipse cx="60" cy="60" rx="22" ry="44" transform="rotate(75 60 60)" />
+                    <ellipse cx="60" cy="60" rx="22" ry="44" transform="rotate(105 60 60)" />
+                    <ellipse cx="60" cy="60" rx="22" ry="44" transform="rotate(135 60 60)" />
+                </svg>
+
+                <div
+                    class="no-print flex flex-wrap items-center justify-between gap-2 text-xs font-mono opacity-80 z-10">
+                    <span>// LIVE 3D STAGE</span>
+                    <span
+                        class="px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[11px] font-semibold"
+                        x-text="cardDimensionLabel"></span>
+                </div>
+
+                <!-- Stage Kartu -->
+                <div class="perspective-stage flex-1 flex items-center justify-center py-6 z-10">
+                    <article id="wifi-card" :class="[`theme-${theme}`, orient, isExporting ? 'exporting' : '']"
+                        :style="`border-radius: ${cardRadius}px`" class="wifi-card p-6">
+
+                        <div class="card-sheen"></div>
+
+                        <!-- Header Kartu -->
+                        <div class="layer-z1 flex items-center gap-3.5">
+                            <div class="badge-icon w-11 h-11 flex items-center justify-center shrink-0"
+                                :style="`border-radius: ${Math.round(cardRadius * 0.65)}px`">
+                                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+                                    stroke-width="2.4">
+                                    <path
+                                        d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-mono tracking-widest opacity-65">WIRELESS
+                                    ACCESS</span>
+                                <h2 x-text="title.trim() || 'GUEST WI-FI'"
+                                    class="text-lg font-extrabold tracking-tight truncate"></h2>
+                            </div>
+                        </div>
+
+                        <!-- Viewfinder QR -->
+                        <div class="qr-viewfinder layer-z2 p-3.5 mx-auto relative"
+                            :style="`border-radius: ${Math.round(cardRadius * 0.72)}px`">
+                            <span class="vf tl"></span><span class="vf tr"></span>
+                            <span class="vf bl"></span><span class="vf br"></span>
+                            <div class="bg-white p-2.5 leading-none"
+                                :style="`border-radius: ${Math.round(cardRadius * 0.45)}px`">
+                                <canvas id="qr-canvas" width="256" height="256"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Kredensial Jaringan -->
+                        <div class="layer-z1 space-y-2">
+                            <div class="cred-pill px-3.5 py-2"
+                                :style="`border-radius: ${Math.round(cardRadius * 0.48)}px`">
+                                <span class="block text-[9px] font-mono tracking-widest opacity-60">NETWORK</span>
+                                <strong x-text="ssid.trim() || 'Studio_WiFi_5G'"
+                                    class="text-xs font-mono break-all"></strong>
+                            </div>
+
+                            <div x-show="encryption !== 'nopass' && showPassCard" class="cred-pill px-3.5 py-2"
+                                :style="`border-radius: ${Math.round(cardRadius * 0.48)}px`">
+                                <span class="block text-[9px] font-mono tracking-widest opacity-60">PASSWORD</span>
+                                <strong x-text="password || '••••••••'" class="text-xs font-mono break-all"></strong>
+                            </div>
+
+                            <p class="text-[10px] opacity-70 text-center pt-1" x-text="t('scanHint')"></p>
+                        </div>
+                    </article>
+                </div>
+
+                <div
+                    class="no-print flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono opacity-75 z-10">
+                    <span
+                        x-text="orient === 'portrait' ? 'PRINT: 105 × 148 mm (A6)' : 'PRINT: 148 × 105 mm (A6)'"></span>
+                    <span x-text="orient === 'portrait' ? 'SIZE: 930 × 1310 px' : 'SIZE: 1380 × 975 px'"></span>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer
+            class="no-print bento-box rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="privacy.html"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    <span>Privacy Policy</span>
+                </a>
+                <a href="license.html"
+                    class="pop-btn field-box inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6M16 13H8m8 4H8" />
+                    </svg>
+                    <span x-text="t('licenseNav')"></span>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="https://github.com/RaydenLogs/wifi-qr-card-generator" target="_blank" rel="noopener noreferrer"
+                    class="pop-btn field-box inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                    </svg>
+                    <span>View Repository</span>
+                </a>
+
+                <a href="https://raydenviz.my.id" target="_blank" rel="noopener noreferrer"
+                    class="pop-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold bg-[var(--accent)] text-white shadow-[0_4px_14px_rgba(var(--accent-rgb),0.32)]">
+                    <svg class="w-4 h-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                        aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path
+                            d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                    <span>About Developer</span>
+                </a>
+            </div>
+        </footer>
+
+    </div>
+</body>
+
+</html>
