@@ -171,6 +171,15 @@
     display: none !important;
 }
 
+/* Compensate for html2canvas placing text lower than it appears in the preview. */
+.wifi-card.exporting h2,
+.wifi-card.exporting span:not(.vf),
+.wifi-card.exporting strong,
+.wifi-card.exporting p {
+    position: relative;
+    top: -0.7em;
+}
+
 @media (max-width: 540px) {
     .wifi-card.landscape {
         max-width: 320px;

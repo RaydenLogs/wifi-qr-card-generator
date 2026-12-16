@@ -182,6 +182,7 @@ window.wifiApp = function () {
 
         const canvas = await window.html2canvas(card, { scale: 3, backgroundColor: bgFallback });
         const baseName = (this.ssid.trim() || 'wifi-card').replace(/[^a-z0-9_-]/gi, '_');
+        const fileName = `${baseName}-wifi-qr`;
 
         if (this.exportFormat === 'pdf') {
           const { jsPDF } = window.jspdf;
@@ -192,11 +193,11 @@ window.wifiApp = function () {
             format: 'a6'
           });
           pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
-          pdf.save(`${baseName}-qr.pdf`);
+          pdf.save(`${fileName}.pdf`);
         } else {
           const mime = this.exportFormat === 'jpg' ? 'image/jpeg' : 'image/png';
           const link = document.createElement('a');
-          link.download = `${baseName}-qr.${this.exportFormat}`;
+          link.download = `${fileName}.${this.exportFormat}`;
           link.href = canvas.toDataURL(mime, 0.95);
           link.click();
         }

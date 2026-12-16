@@ -232,8 +232,9 @@
                         </template>
                     </div>
 
-                    <div
-                        class="rounded-2xl bg-[var(--accent)] p-4 text-white flex items-center justify-between relative overflow-hidden group shadow-[0_12px_28px_rgba(var(--accent-rgb),0.32)]">
+                    <button @click="exportCard()" :disabled="isExporting" type="button"
+                        :aria-label="t('downloadCta')"
+                        class="pop-btn w-full text-left rounded-2xl bg-[var(--accent)] p-4 text-white flex items-center justify-between relative overflow-hidden group shadow-[0_12px_28px_rgba(var(--accent-rgb),0.32)] disabled:opacity-60 disabled:cursor-wait">
                         <svg class="absolute -right-6 -bottom-8 w-36 h-36 opacity-30 pointer-events-none transition-transform duration-500 group-hover:rotate-12"
                             viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="1.6">
                             <circle cx="50" cy="50" r="18" />
@@ -247,15 +248,14 @@
                                 x-text="`EXPORT ${exportFormat.toUpperCase()}`"></p>
                             <p class="text-base font-extrabold" x-text="t('downloadCta')"></p>
                         </div>
-                        <button @click="exportCard()" :disabled="isExporting" type="button"
-                            :aria-label="t('downloadCta')"
-                            class="pop-btn w-11 h-11 rounded-full bg-white text-[var(--accent)] flex items-center justify-center shadow-lg disabled:opacity-60">
+                        <span aria-hidden="true"
+                            class="w-11 h-11 rounded-full bg-white text-[var(--accent)] flex items-center justify-center shadow-lg shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.4">
                                 <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
                             </svg>
-                        </button>
-                    </div>
+                        </span>
+                    </button>
                 </div>
             </section>
 
@@ -305,7 +305,7 @@
                                 <span class="block text-[10px] font-mono tracking-widest opacity-65">WIRELESS
                                     ACCESS</span>
                                 <h2 x-text="title.trim() || WIFI_APP_CONFIG.defaults.cardTitle"
-                                    class="text-lg font-extrabold tracking-tight truncate"></h2>
+                                    class="text-lg font-extrabold tracking-tight whitespace-normal break-words"></h2>
                             </div>
                         </div>
 
