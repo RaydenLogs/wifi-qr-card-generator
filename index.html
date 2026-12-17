@@ -108,7 +108,7 @@
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between">
                         <h1 class="text-lg font-extrabold tracking-tight" x-text="t('configTitle')"></h1>
-                        <span class="text-[11px] font-mono text-[var(--accent)] font-bold">// 01</span>
+                        <span class="text-[11px] font-mono text-[var(--accent)] font-bold">// INFORMATION</span>
                     </div>
 
                     <!-- SSID -->
@@ -135,12 +135,36 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1">
                             <label class="text-xs font-semibold opacity-80" x-text="t('securityLabel')"></label>
-                            <select x-model="encryption" @change="renderQR()"
-                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
-                                <option value="WPA">WPA / WPA2</option>
-                                <option value="WEP">WEP</option>
-                                <option value="nopass" x-text="t('noPassOption')"></option>
-                            </select>
+                            <div x-data="{ open: false }" @click.outside="open = false"
+                                @keydown.escape.window="open = false" class="relative">
+                                <button type="button" @click="open = !open"
+                                    @keydown.arrow-down.prevent="open = true"
+                                    class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono text-left flex items-center justify-between focus:outline-none focus:border-[var(--accent)]"
+                                    :aria-expanded="open" aria-haspopup="listbox">
+                                    <span
+                                        x-text="encryption === 'WPA' ? 'WPA / WPA2' : encryption === 'WEP' ? 'WEP' : t('noPassOption')"></span>
+                                    <svg class="w-3 h-3 opacity-60" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M5.5 7.5 10 12l4.5-4.5" />
+                                    </svg>
+                                </button>
+                                <div x-show="open" x-cloak x-transition.opacity.duration.120ms
+                                    class="field-box absolute left-0 right-0 top-full mt-1 z-30 overflow-hidden rounded-xl shadow-xl"
+                                    role="listbox">
+                                    <button type="button" @click="encryption = 'WPA'; open = false; renderQR()"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="encryption === 'WPA' ? 'text-[var(--accent)]' : ''"
+                                        role="option">WPA / WPA2</button>
+                                    <button type="button" @click="encryption = 'WEP'; open = false; renderQR()"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="encryption === 'WEP' ? 'text-[var(--accent)]' : ''"
+                                        role="option">WEP</button>
+                                    <button type="button"
+                                        @click="encryption = 'nopass'; open = false; renderQR()"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="encryption === 'nopass' ? 'text-[var(--accent)]' : ''"
+                                        x-text="t('noPassOption')" role="option"></button>
+                                </div>
+                            </div>
                         </div>
                         <div class="space-y-1">
                             <label class="text-xs font-semibold opacity-80" x-text="t('cardTitleLabel')"></label>
@@ -154,29 +178,75 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1">
                             <label class="text-xs font-semibold opacity-80" x-text="t('cardThemeLabel')"></label>
-                            <select x-model="theme"
-                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
-                                <option value="dark">Obsidian Bento</option>
-                                <option value="accent">Accent Bento</option>
-                                <option value="light">Cyber Light</option>
-                            </select>
+                            <div x-data="{ open: false }" @click.outside="open = false"
+                                @keydown.escape.window="open = false" class="relative">
+                                <button type="button" @click="open = !open"
+                                    @keydown.arrow-down.prevent="open = true"
+                                    class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono text-left flex items-center justify-between focus:outline-none focus:border-[var(--accent)]"
+                                    :aria-expanded="open" aria-haspopup="listbox">
+                                    <span
+                                        x-text="theme === 'dark' ? 'Obsidian Bento' : theme === 'accent' ? 'Accent Bento' : 'Cyber Light'"></span>
+                                    <svg class="w-3 h-3 opacity-60" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M5.5 7.5 10 12l4.5-4.5" />
+                                    </svg>
+                                </button>
+                                <div x-show="open" x-cloak x-transition.opacity.duration.120ms
+                                    class="field-box absolute left-0 right-0 top-full mt-1 z-30 overflow-hidden rounded-xl shadow-xl"
+                                    role="listbox">
+                                    <button type="button" @click="theme = 'dark'; open = false"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="theme === 'dark' ? 'text-[var(--accent)]' : ''"
+                                        role="option">Obsidian Bento</button>
+                                    <button type="button" @click="theme = 'accent'; open = false"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="theme === 'accent' ? 'text-[var(--accent)]' : ''"
+                                        role="option">Accent Bento</button>
+                                    <button type="button" @click="theme = 'light'; open = false"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="theme === 'light' ? 'text-[var(--accent)]' : ''"
+                                        role="option">Cyber Light</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="space-y-1">
                             <label class="text-xs font-semibold opacity-80" x-text="t('orientLabel')"></label>
-                            <select x-model="orient"
-                                class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-[var(--accent)]">
-                                <option value="portrait">Portrait (A6)</option>
-                                <option value="landscape">Landscape (A6)</option>
-                            </select>
+                            <div x-data="{ open: false }" @click.outside="open = false"
+                                @keydown.escape.window="open = false" class="relative">
+                                <button type="button" @click="open = !open"
+                                    @keydown.arrow-down.prevent="open = true"
+                                    class="pop-input field-box w-full rounded-xl px-3 py-2.5 text-xs font-mono text-left flex items-center justify-between focus:outline-none focus:border-[var(--accent)]"
+                                    :aria-expanded="open" aria-haspopup="listbox">
+                                    <span
+                                        x-text="orient === 'portrait' ? 'Portrait (A6)' : 'Landscape (A6)'"></span>
+                                    <svg class="w-3 h-3 opacity-60" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M5.5 7.5 10 12l4.5-4.5" />
+                                    </svg>
+                                </button>
+                                <div x-show="open" x-cloak x-transition.opacity.duration.120ms
+                                    class="field-box absolute left-0 right-0 top-full mt-1 z-30 overflow-hidden rounded-xl shadow-xl"
+                                    role="listbox">
+                                    <button type="button" @click="orient = 'portrait'; open = false"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="orient === 'portrait' ? 'text-[var(--accent)]' : ''"
+                                        role="option">Portrait (A6)</button>
+                                    <button type="button" @click="orient = 'landscape'; open = false"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        :class="orient === 'landscape' ? 'text-[var(--accent)]' : ''"
+                                        role="option">Landscape (A6)</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Swatch Lingkaran Aksen & Rounded Kartu -->
                     <div class="grid grid-cols-2 gap-3">
                         <div class="space-y-1">
-                            <label class="text-xs font-semibold opacity-80" x-text="t('accentColorLabel')"></label>
+                            <div class="flex items-center h-[16.5px]">
+                                <label class="text-xs font-semibold opacity-80"
+                                    x-text="t('accentColorLabel')"></label>
+                            </div>
                             <label
-                                class="pop-input field-box w-full rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer relative">
+                                class="pop-input field-box w-full h-10 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer relative">
                                 <span class="text-xs font-mono uppercase" x-text="accentColor"></span>
                                 <span
                                     class="w-6 h-6 rounded-full border-2 border-white/80 dark:border-white/30 shadow-sm shrink-0"
@@ -186,12 +256,12 @@
                         </div>
 
                         <div class="space-y-1">
-                            <div class="flex justify-between items-center">
+                            <div class="flex justify-between items-center h-[16.5px]">
                                 <label class="text-xs font-semibold opacity-80" x-text="t('roundedLabel')"></label>
                                 <span class="text-[11px] font-mono text-[var(--accent)] font-bold"
                                     x-text="`${cardRadius}px`"></span>
                             </div>
-                            <div class="field-box w-full rounded-xl px-3 py-2.5 flex items-center">
+                            <div class="field-box w-full h-10 rounded-xl px-3 py-2.5 flex items-center">
                                 <input type="range" min="0" max="36" step="2" x-model.number="cardRadius"
                                     class="w-full accent-[var(--accent)] cursor-pointer h-1.5 rounded-lg" />
                             </div>
@@ -278,7 +348,7 @@
 
                 <div
                     class="no-print flex flex-wrap items-center justify-between gap-2 text-xs font-mono opacity-80 z-10">
-                    <span>// LIVE 3D STAGE</span>
+                    <span id="preview-info">// 3D TILT: ON</span>
                     <span
                         class="px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[11px] font-semibold"
                         x-text="cardDimensionLabel"></span>

@@ -127,8 +127,11 @@ window.wifiApp = function () {
       tiltRaf = requestAnimationFrame(() => {
         tiltRaf = null;
         const card = document.getElementById('wifi-card');
+        const previewInfo = document.getElementById('preview-info');
+
         if (!card) return;
         const rect = card.getBoundingClientRect();
+        previewInfo.innerHTML = "// 3D TILT: ON";
         const x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
         const y = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
 
@@ -141,7 +144,12 @@ window.wifiApp = function () {
 
     resetTilt() {
       const card = document.getElementById('wifi-card');
-      if (!card) return;
+      const previewInfo = document.getElementById('preview-info');
+      if (!card) {
+        previewInfo.innerHTML = "IS CARD BROKEN?";
+        return;
+      }
+      previewInfo.innerHTML = "// 3D TILT: OFF";
       card.style.setProperty('--rx', '0deg');
       card.style.setProperty('--ry', '0deg');
       card.style.setProperty('--mx', '50%');
