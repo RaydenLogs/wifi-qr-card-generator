@@ -21,7 +21,20 @@ window.WIFI_I18N = {
     backHome: 'Kembali ke Generator',
     toastReset: 'Pengaturan dikembalikan ke default',
     toastExport: 'Kartu berhasil diunduh',
-    toastExportErr: 'Gagal memuat modul export, periksa koneksi'
+    toastExportErr: 'Gagal memuat modul export, periksa koneksi',
+    uploadImageOption: 'Upload Gambar',
+    uploadModalTitle: 'Gunakan gambar sebagai tema kartu',
+    uploadModalDescription: 'Gambar akan dipotong sesuai rasio kartu Wi-Fi yang dipilih.',
+    recommendedSize: 'Ukuran disarankan',
+    uploadButton: 'Pilih Gambar',
+    cancelButton: 'Batal',
+    cropModalTitle: 'Atur posisi gambar',
+    cropModalDescription: 'Geser gambar dan gunakan zoom untuk memilih bagian yang ingin ditampilkan.',
+    cropZoomLabel: 'Zoom',
+    confirmCropButton: 'Gunakan Gambar',
+    uploadInvalid: 'File yang dipilih bukan gambar',
+    uploadError: 'Gagal memuat gambar',
+    uploadSuccess: 'Gambar tema berhasil diterapkan'
   },
   en: {
     reset: 'Reset',
@@ -45,6 +58,19 @@ window.WIFI_I18N = {
     backHome: 'Back to Generator',
     toastReset: 'Settings reset to default',
     toastExport: 'Card downloaded successfully',
-    toastExportErr: 'Failed to load export library, check connection'
+    toastExportErr: 'Failed to load export library, check connection',
+    uploadImageOption: 'Upload Image',
+    uploadModalTitle: 'Use an image as the card theme',
+    uploadModalDescription: 'The image will be cropped to match the selected Wi-Fi card ratio.',
+    recommendedSize: 'Recommended size',
+    uploadButton: 'Choose Image',
+    cancelButton: 'Cancel',
+    cropModalTitle: 'Adjust image position',
+    cropModalDescription: 'Drag the image and use zoom to choose the visible area.',
+    cropZoomLabel: 'Zoom',
+    confirmCropButton: 'Use Image',
+    uploadInvalid: 'The selected file is not an image',
+    uploadError: 'Failed to load image',
+    uploadSuccess: 'Image theme applied successfully'
   }
 };

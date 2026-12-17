@@ -2,6 +2,23 @@ const APP_CONFIG = window.WIFI_APP_CONFIG;
 const I18N = window.WIFI_I18N;
 const store = window.wifiAppStore;
 
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = url;
+  });
+}
+
+function getCardOutputSize(orient) {
+  return orient === 'landscape'
+    ? { width: 1380, height: 975 }
+    : { width: 930, height: 1310 };
+}
+
 /* Muat pustaka export saat dibutuhkan */
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
@@ -33,6 +50,16 @@ window.wifiApp = function () {
     orient: APP_CONFIG.defaults.orient,
     cardRadius: APP_CONFIG.defaults.cardRadius,
     exportFormat: APP_CONFIG.defaults.exportFormat,
+    cardImage: '',
+    uploadInfoOpen: false,
+    cropModalOpen: false,
+    cropImage: null,
+    cropSourceUrl: '',
+    cropZoom: 1,
+    cropOffsetX: 0,
+    cropOffsetY: 0,
+    cropDragging: false,
+    cropDragStart: null,
     isExporting: false,
     toast: '',
 
@@ -59,6 +86,17 @@ window.wifiApp = function () {
         : 'A6 LANDSCAPE • 148 × 105 mm';
     },
 
+    get cardStyle() {
+      const imageStyle = this.cardImage
+        ? `; --card-image: url("${this.cardImage}")`
+        : '';
+      return `border-radius: ${this.cardRadius}px${imageStyle}`;
+    },
+
+    get cropOutputLabel() {
+      return this.orient === 'landscape' ? '1380 × 975 px' : '930 × 1310 px';
+    },
+
     applyAccentColor() {
       const hex = this.accentColor.replace('#', '');
       const r = parseInt(hex.substring(0, 2), 16) || 255;
@@ -83,6 +121,142 @@ window.wifiApp = function () {
       this.lang = this.lang === 'id' ? 'en' : 'id';
       store.set(APP_CONFIG.storageKeys.lang, this.lang);
       document.documentElement.lang = this.lang;
+    },
+
+    openUploadInfo() {
+      this.uploadInfoOpen = true;
+    },
+
+    closeUploadInfo() {
+      this.uploadInfoOpen = false;
+    },
+
+    openImagePicker() {
+      this.uploadInfoOpen = false;
+      this.$refs.imageInput?.click();
+    },
+
+    async handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        this.notify(this.t('uploadInvalid'));
+        return;
+      }
+
+      let sourceUrl = '';
+      try {
+        sourceUrl = URL.createObjectURL(file);
+        const image = await loadImage(sourceUrl);
+        this.disposeCropSource();
+        this.cropSourceUrl = sourceUrl;
+        this.cropImage = image;
+        this.cropZoom = 1;
+        this.cropOffsetX = 0;
+        this.cropOffsetY = 0;
+        this.cropModalOpen = true;
+        await this.$nextTick();
+        this.renderCropCanvas();
+      } catch {
+        if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+        this.notify(this.t('uploadError'));
+      }
+    },
+
+    disposeCropSource() {
+      if (this.cropSourceUrl) URL.revokeObjectURL(this.cropSourceUrl);
+      this.cropSourceUrl = '';
+      this.cropImage = null;
+    },
+
+    cancelCrop() {
+      this.cropModalOpen = false;
+      this.cropDragging = false;
+      this.cropDragStart = null;
+      this.disposeCropSource();
+    },
+
+    renderCropCanvas() {
+      const canvas = this.$refs.cropCanvas;
+      if (!canvas || !this.cropImage) return;
+
+      const { width, height } = getCardOutputSize(this.orient);
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext('2d');
+      const baseScale = Math.max(width / this.cropImage.width, height / this.cropImage.height);
+      const scale = baseScale * this.cropZoom;
+      const drawWidth = this.cropImage.width * scale;
+      const drawHeight = this.cropImage.height * scale;
+      const maxOffsetX = Math.max(0, (drawWidth - width) / 2);
+      const maxOffsetY = Math.max(0, (drawHeight - height) / 2);
+
+      this.cropOffsetX = clamp(this.cropOffsetX, -maxOffsetX, maxOffsetX);
+      this.cropOffsetY = clamp(this.cropOffsetY, -maxOffsetY, maxOffsetY);
+
+      context.fillStyle = '#0e0e11';
+      context.fillRect(0, 0, width, height);
+      context.drawImage(
+        this.cropImage,
+        (width - drawWidth) / 2 + this.cropOffsetX,
+        (height - drawHeight) / 2 + this.cropOffsetY,
+        drawWidth,
+        drawHeight
+      );
+    },
+
+    updateCropZoom(value) {
+      this.cropZoom = clamp(Number(value) || 1, 1, 3);
+      this.renderCropCanvas();
+    },
+
+    startCropDrag(event) {
+      if (!this.cropImage) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      this.cropDragging = true;
+      this.cropDragStart = {
+        x: event.clientX,
+        y: event.clientY,
+        offsetX: this.cropOffsetX,
+        offsetY: this.cropOffsetY
+      };
+    },
+
+    moveCrop(event) {
+      if (!this.cropDragging || !this.cropDragStart) return;
+      const canvas = this.$refs.cropCanvas;
+      const rect = canvas?.getBoundingClientRect();
+      if (!rect?.width || !rect?.height) return;
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      this.cropOffsetX = this.cropDragStart.offsetX + (event.clientX - this.cropDragStart.x) * scaleX;
+      this.cropOffsetY = this.cropDragStart.offsetY + (event.clientY - this.cropDragStart.y) * scaleY;
+      this.renderCropCanvas();
+    },
+
+    endCropDrag() {
+      this.cropDragging = false;
+      this.cropDragStart = null;
+    },
+
+    confirmCrop() {
+      const canvas = this.$refs.cropCanvas;
+      if (!canvas || !this.cropImage) return;
+
+      try {
+        this.renderCropCanvas();
+        this.cardImage = canvas.toDataURL('image/jpeg', 0.92);
+        this.theme = 'custom';
+        this.cropModalOpen = false;
+        this.disposeCropSource();
+        this.notify(this.t('uploadSuccess'));
+      } catch {
+        this.notify(this.t('uploadError'));
+      }
     },
 
     notify(msg) {
@@ -164,6 +338,10 @@ window.wifiApp = function () {
       this.hidden = APP_CONFIG.defaults.hidden;
       this.showPassCard = APP_CONFIG.defaults.showPassCard;
       this.cardRadius = APP_CONFIG.defaults.cardRadius;
+      this.theme = APP_CONFIG.defaults.theme;
+      this.orient = APP_CONFIG.defaults.orient;
+      this.cardImage = '';
+      this.cancelCrop();
       this.accentColor = APP_CONFIG.defaults.accentColor;
       this.applyAccentColor();
       this.renderQR();

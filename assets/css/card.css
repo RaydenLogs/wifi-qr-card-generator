@@ -92,6 +92,30 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
+.theme-custom {
+    background-color: #18181d;
+    background-image:
+        linear-gradient(rgba(10, 10, 12, 0.48), rgba(10, 10, 12, 0.68)),
+        var(--card-image, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 28px 55px rgba(0, 0, 0, 0.52);
+}
+
+.theme-custom .badge-icon {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.35);
+}
+
+.theme-custom .cred-pill {
+    background: rgba(10, 10, 12, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
 .layer-z1 {
     transform: translateZ(14px);
 }
