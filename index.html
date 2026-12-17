@@ -206,9 +206,16 @@
                                         :class="theme === 'light' ? 'text-[var(--accent)]' : ''"
                                         role="option">Cyber Light</button>
                                     <button type="button" @click="open = false; openUploadInfo()"
-                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono"
+                                        class="dropdown-option w-full px-3 py-2 text-left text-xs font-mono flex items-center gap-2"
                                         :class="theme === 'custom' ? 'text-[var(--accent)]' : ''"
-                                        x-text="t('uploadImageOption')" role="option"></button>
+                                        role="option">
+                                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M12 16V4m0 0L7 9m5-5 5 5" />
+                                            <path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" />
+                                        </svg>
+                                        <span x-text="t('uploadImageOption')"></span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
